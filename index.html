@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rette die Überraschungsparty!</title>
+<meta name="claude:search" content="Ein Deutsch-Lernspiel für Niveau B1: Man baut Sätze mit trennbaren Verben wie einladen, abholen und mitbringen, bevor Sofia zur Überraschungsparty ankommt. Antippen, Sätze ordnen, Punkte sammeln. Ähnlich wie ein Wortspiel oder Quiz für den Unterricht.">
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#1d1b18;--mut:#6b665e;--acc:#d9480f;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdeaea;--line:#e4ded3;--chip:#fff1e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16151a;--card:#222027;--ink:#f3efe8;--mut:#a9a39a;--acc:#ff8c4a;--ok:#69db7c;--okbg:#1e3324;--bad:#ff8787;--badbg:#3a2022;--line:#38353f;--chip:#3a2f26}}
+:root[data-theme="dark"]{--bg:#16151a;--card:#222027;--ink:#f3efe8;--mut:#a9a39a;--acc:#ff8c4a;--ok:#69db7c;--okbg:#1e3324;--bad:#ff8787;--badbg:#3a2022;--line:#38353f;--chip:#3a2f26}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.w{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.track{display:flex;align-items:center;gap:0}
+.cell{flex:1;height:34px;display:flex;align-items:center;justify-content:center;position:relative}
+.cell:before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:var(--line)}
+.dot{position:relative;width:30px;height:30px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.sofia{background:var(--acc);color:#fff}
+.home{border-radius:8px;background:var(--ok);color:#fff;width:auto;padding:0 8px}
+.lab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.bal{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.b{width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--line)}
+.b.on{background:var(--acc)}
+.b.on:nth-child(3n+1){background:#e64980}.b.on:nth-child(3n+2){background:#1c7ed6}
+.hint{font-size:13px;color:var(--mut);margin:0 0 4px}
+.task{font-size:17px;font-weight:600;margin:0 0 10px}
+.ans{min-height:58px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.chip{border:1.5px solid var(--acc);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:16px;min-height:44px}
+.chip.fix{background:var(--acc);color:#fff;cursor:default}
+.chip.end{border-style:dashed;background:transparent;color:var(--ink);cursor:default;border-color:transparent;padding:10px 0}
+.go{width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;padding:13px;min-height:48px}
+.go:disabled{opacity:.4;cursor:default}
+.msg{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.ok{background:var(--okbg);color:var(--ok)}.no{background:var(--badbg);color:var(--bad)}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:8px}
+.big{text-align:center;font-size:20px;font-weight:700;margin:6px 0}
+.pre{font-weight:700;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Rette die Überraschungsparty!</h1>
+<p class="sub">Baue die Sätze, bevor Sofia ankommt. Das Präfix gehört ans Ende!</p>
+<div id="app"></div>
+</div>
+<script>
+var D=[
+{h:"Marc und Anne / alle Freunde / einladen",s:"Marc und Anne",p:["laden","alle Freunde","ein"],e:".",v:"ein|laden"},
+{h:"der Tag / um 10 Uhr / anfangen",s:"Der Tag",p:["fängt","um 10 Uhr","an"],e:".",v:"an|fangen"},
+{h:"sie / Sofia / zusammen / abholen",s:"Sie",p:["holen","Sofia","zusammen","ab"],e:".",v:"ab|holen"},
+{h:"Marc und Anne / das Essen / mitbringen",s:"Marc und Anne",p:["bringen","das Essen","mit"],e:".",v:"mit|bringen"},
+{h:"bei Regen / sie / alle / anrufen",s:"Bei Regen",p:["rufen","sie","alle","an"],e:".",v:"an|rufen"},
+{h:"Marc und Anne / Geld / einsammeln",s:"Marc und Anne",p:["sammeln","Geld","ein"],e:".",v:"ein|sammeln"},
+{h:"am Samstag / viele Freunde / können / mitkommen",s:"Am Samstag",p:["können","viele Freunde","mitkommen"],e:".",v:"mit|kommen",m:1},
+{h:"wir / Sofia / wollen / abholen",s:"Wir",p:["wollen","Sofia","abholen"],e:".",v:"ab|holen",m:1},
+{h:"Sebastian / seine Familie / einladen",s:"Sebastian",p:["lädt","seine Familie","ein"],e:".",v:"ein|laden"},
+{h:"wer / am Geburtstag / anrufen",s:"Wer",p:["ruft","am Geburtstag","an"],e:"?",v:"an|rufen"},
+{h:"wann / das Fest / anfangen",s:"Wann",p:["fängt","das Fest","an"],e:"?",v:"an|fangen"},
+{h:"ihr / bei der Party / mitmachen",s:"Macht",p:["ihr","bei der Party","mit"],e:"?",v:"mit|machen"}
+];
+var q,i,score,dist,streak,ans,pool,msg,done,bonus=false,bdone=false,bok=false,bg=["",""],act=0,app=document.getElementById("app");
+function sh(a){for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[k];a[k]=t}return a}
+function mix(it){var p;do{p=sh(it.p.map(function(t,k){return{t:t,k:k}}))}while(p.every(function(c,j){return c.k===j}));return p}
+function start(){q=sh(D.slice()).slice(0,10);i=0;score=0;dist=5;streak=0;bonus=true;bdone=true;bok=false;bg=["",""];act=0;msg="";drawB()}
+function load(){ans=[];pool=mix(q[i]);msg="";done=false;draw()}
+function head(){
+var cells="";for(var c=0;c<6;c++){var inner="";
+if(c===5)inner='<span class="dot home">Party</span>';
+else if(c===5-dist)inner='<span class="dot sofia">S</span>';
+else inner='<span class="dot"></span>';cells+='<div class="cell">'+inner+'</div>'}
+var b="";for(var n=0;n<10;n++)b+='<span class="b'+(n<i+(done?1:0)?" on":"")+'"></span>';
+return '<div class="card"><div class="track">'+cells+'</div><div class="lab"><span>Sofia kommt …</span><span>Noch '+dist+' Schritte</span></div><div class="bal">'+b+'</div></div><div class="top"><span>'+(bonus?"Los geht’s!":"Satz "+(i+1)+" von 10")+'</span><span>Punkte: '+score+(streak>1?" · Serie x"+streak:"")+'</span></div>'}
+function draw(){
+var it=q[i],h=head();
+var a='<span class="chip fix">'+it.s+'</span>';
+ans.forEach(function(c,j){a+='<button class="chip" data-a="'+j+'"'+(done?" disabled":"")+'>'+c.t+'</button>'});
+a+='<span class="chip end">'+it.e+'</span>';
+var p="";pool.forEach(function(c,j){p+='<button class="chip" data-p="'+j+'">'+c.t+'</button>'});
+var m=msg?'<div class="msg '+(done?"ok":"no")+'">'+msg+'</div>':"";
+var btn=done?'<button class="go" data-n="1">'+(i===9?"Fertig!":"Weiter")+'</button>':'<button class="go" data-c="1"'+(pool.length?" disabled":"")+'>Prüfen</button>';
+app.innerHTML=h+'<div class="card"><p class="hint">Beginne mit: '+it.s+'</p><p class="task">'+it.h+'</p><div class="ans">'+a+'</div>'+(done?"":'<div class="pool">'+p+'</div>')+m+btn+'</div>'}
+function check(){
+var it=q[i],ok=ans.every(function(c,j){return c.k===j});
+if(ok){streak++;score+=10*Math.min(streak,3);done=true;
+var v=it.v.split("|");
+msg="Richtig! "+it.s+" "+it.p.join(" ")+it.e+"<br>Das Verb: <span class='pre'>"+v[0]+"</span>"+v[1]+(it.m?" – mit Modalverb bleibt es zusammen am Ende.":" – das Präfix <span class='pre'>"+v[0]+"</span> steht am Ende.");
+draw()}
+else{streak=0;dist--;var n=it.p.length-1;
+msg=(ans[n].k!==n?"Achtung: Das Präfix steht ganz am Ende!":"Fast! Prüfe die Reihenfolge.")+" Sofia kommt näher …";
+if(dist<=0){end(false);return}
+ans=[];pool=mix(it);draw()}}
+function end(win){
+var t=win?"Überraschung gelungen! Sofia ist begeistert.":"Zu spät! Sofia ist da. Die Überraschung ist verdorben.";
+app.innerHTML='<div class="card"><p class="big">'+t+'</p><p class="big">Punkte: '+score+'</p><p class="sub">'+(win?"Du kennst die trennbaren Verben richtig gut.":"Versuch es noch einmal und achte auf das Präfix am Ende.")+'</p><button class="go" data-r="1">Nochmal spielen</button></div>'}
+function drawB(){var h=head();
+function gp(k){return '<button class="chip" data-g="'+k+'" style="'+(k===act&&!bok?"box-shadow:0 0 0 3px var(--chip)":"border-style:dashed")+'">'+(bg[k]||"___")+'</button>'}
+var opts="";["im 18.","am achtzehn","am 18.","um 18.","am achtzehnten"].forEach(function(o){opts+='<button class="chip" data-o="'+o+'">'+o+'</button>'});
+var m=msg?'<div class="msg '+(bok?"ok":"no")+'">'+msg+'</div>':"";
+var btn=bok?'<button class="go" data-bn="1">Weiter</button>':'<button class="go" data-bc="1"'+(bg[0]?"":" disabled")+'>Prüfen</button>';
+app.innerHTML=h+'<div class="card"><p class="hint">Sofia hat bald Geburtstag! Wähle die richtige Form.</p><p class="task">Wann hat Sofia Geburtstag?</p><div class="ans"><span>Sofia hat</span>'+gp(0)+'<span>Juli Geburtstag.</span></div>'+(bok?"":'<div class="pool">'+opts+'</div>')+m+btn+'</div>'}
+function checkB(){if(bg[0]==="am 18."||bg[0]==="am achtzehnten"){score+=20;bok=true;msg="Richtig! Datum = <span class='pre'>am</span> + Ordnungszahl: am 18. spricht man „am achtzehnten“ (Zahl + <span class='pre'>-ten</span>). Monat: im Juli. Uhrzeit: um 10 Uhr. Jetzt organisieren wir die Party!"}else{streak=0;dist--;if(dist<=0){end(false);return}msg="Fast! Datum = am + Ordnungszahl: am 18. oder am achtzehnten. Sofia kommt näher …";bg=["",""];act=0}drawB()}
+app.addEventListener("click",function(e){
+var t=e.target.closest("button");if(!t)return;
+if(t.dataset.p!==undefined){ans.push(pool.splice(+t.dataset.p,1)[0]);msg="";draw()}
+else if(t.dataset.a!==undefined&&!done){pool.push(ans.splice(+t.dataset.a,1)[0]);draw()}
+else if(t.dataset.c)check();
+else if(t.dataset.n){if(i===9){end(true)}else{i++;load()}}
+else if(t.dataset.o){bg[0]=t.dataset.o;msg="";drawB()}
+else if(t.dataset.g!==undefined&&!bok){act=+t.dataset.g;drawB()}
+else if(t.dataset.bc)checkB();
+else if(t.dataset.bn){bonus=false;load()}
+else if(t.dataset.r)start()});
+start();
+</script>
+</body>
+</html>
